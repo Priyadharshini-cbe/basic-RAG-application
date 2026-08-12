@@ -1,0 +1,22 @@
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Byte-compiled / Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local database & uploaded files
+chroma_db/
+uploads/
+*.pdf
+
+# Environment secret key
+.env
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store

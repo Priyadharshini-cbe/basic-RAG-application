@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuRAG • Conversational Document Assistant</title>
+    <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation & Document Management -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo">
+                    <span class="logo-icon">📚</span>
+                    <div>
+                        <h1>DocuRAG</h1>
+                        <span class="logo-subtitle">Document Intelligence</span>
+                    </div>
+                </div>
+                <button id="new-chat-sidebar-btn" class="btn btn-sm btn-outline" title="Start a fresh conversation thread">
+                    <span>+ New Chat</span>
+                </button>
+            </div>
+
+            <!-- Active Document Sidebar Card (Hidden when no PDF uploaded) -->
+            <div id="sidebar-doc-card" class="sidebar-doc-card hidden">
+                <div class="doc-card-header">
+                    <div class="doc-file-info">
+                        <span class="doc-file-icon">📄</span>
+                        <div class="doc-file-text">
+                            <h3 id="sidebar-doc-name">document.pdf</h3>
+                            <span class="status-indicator">✓ Indexed in ChromaDB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="doc-metrics-grid">
+                    <div class="metric-item">
+                        <span class="metric-value" id="sidebar-doc-pages">0</span>
+                        <span class="metric-label">Pages</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-value" id="sidebar-doc-chunks">0</span>
+                        <span class="metric-label">Chunks</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-value" id="sidebar-doc-vectors">0</span>
+                        <span class="metric-label">Vectors</span>
+                    </div>
+                </div>
+
+                <div class="doc-actions">
+                    <button id="change-doc-btn" class="btn btn-secondary btn-full">
+                        📤 Upload New PDF
+                    </button>
+                    <button id="remove-doc-btn" class="btn btn-danger-text btn-full">
+                        🗑️ Remove Index
+                    </button>
+                </div>
+            </div>
+
+            <!-- Upload Box inside Sidebar when active -->
+            <div id="sidebar-upload-box" class="sidebar-upload-box">
+                <p class="sidebar-hint">Upload a PDF document to begin chatting with its full contents.</p>
+                <button class="btn btn-primary btn-full" onclick="document.getElementById('file-input').click()">
+                    📄 Upload Document
+                </button>
+            </div>
+
+            <!-- Tech Badges -->
+            <div class="sidebar-footer">
+                <div class="tech-stack-badges">
+                    <span class="tech-pill">Local Embeddings</span>
+                    <span class="tech-pill">ChromaDB</span>
+                    <span class="tech-pill">Gemini LLM</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-main">
+            <!-- Hidden File Input -->
+            <input type="file" id="file-input" accept=".pdf" class="file-input" hidden>
+
+            <!-- State A: Welcome & Upload Screen (Shown when no PDF is indexed) -->
+            <div id="welcome-screen" class="welcome-screen">
+                <div class="welcome-card">
+                    <div class="welcome-icon">📚</div>
+                    <h2>Chat with your Documents</h2>
+                    <p>Upload a multi-page PDF book or document. We extract the full text, chunk it into vector embeddings stored locally in ChromaDB, and let you chat continuously powered by Gemini.</p>
+                    
+                    <div class="upload-drop-zone" id="welcome-drop-zone">
+                        <div class="drop-icon">📄</div>
+                        <h3>Drag & Drop your PDF here</h3>
+                        <p>Supports multi-page PDFs & full length books (.pdf)</p>
+                        <button type="button" class="btn btn-primary" onclick="document.getElementById('file-input').click()">
+                            Select PDF File
+                        </button>
+                    </div>
+
+                    <!-- Upload Progress -->
+                    <div id="welcome-upload-status" class="upload-progress hidden">
+                        <div class="spinner"></div>
+                        <span id="welcome-status-text">Processing document... Extracting pages & creating local embeddings...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- State B: Active Conversation View (Shown when document is indexed) -->
+            <div id="chat-interface" class="chat-interface hidden">
+                <!-- Top Chat Control Header -->
+                <div class="chat-header">
+                    <div class="active-doc-chip">
+                        <span class="chip-icon">📄</span>
+                        <span id="chat-header-doc-name">document.pdf</span>
+                        <span class="chip-status">✓ Ready for Chat</span>
+                    </div>
+                    <div class="chat-controls">
+                        <button id="clear-chat-btn" class="btn btn-sm btn-secondary" title="Clear current chat thread">
+                            🧹 Clear Thread
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat History Messages Scroll Container -->
+                <div id="chat-messages" class="chat-messages">
+                    <!-- Messages will be appended dynamically via script.js -->
+                </div>
+
+                <!-- Bottom Chat Input & Quick Suggestion Bar -->
+                <div class="chat-input-wrapper">
+                    <!-- Quick Prompt Chips -->
+                    <div class="prompt-chips-bar" id="prompt-chips">
+                        <span class="chips-label">Suggestions:</span>
+                        <button class="chip-btn" data-prompt="What is the main topic of this document?">Topic Overview</button>
+                        <button class="chip-btn" data-prompt="Summarize the key points discussed in this document.">Key Summary</button>
+                        <button class="chip-btn" data-prompt="What are the important conclusions or findings?">Main Conclusions</button>
+                    </div>
+
+                    <!-- Chat Form & Fixed Input Box -->
+                    <form id="chat-form" class="chat-form">
+                        <div class="input-container">
+                            <textarea id="chat-input" placeholder="Ask anything about your document... (Shift + Enter for new line)" rows="1" required></textarea>
+                            <button type="submit" id="send-btn" class="send-btn" title="Send message" disabled>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
